@@ -363,7 +363,7 @@ Pflichtfelder je Position: `description`, `quantity`, `unit`,
 |---|---|---|---|---|---|
 | `description` | string(500) | ja | — | BT-153 | Bezeichnung |
 | `quantity` | decimal(…,3) | ja | — | BT-129 | Menge |
-| `unit` | string(10) | ja | — | BT-130 | Einheit (UNCL 5272: HUR Stunde, KGM kg, C62 Stück …) |
+| `unit` | string(10) | ja | — | BT-130 | Einheit (UN/ECE Rec 20: HUR Stunde, KGM kg, H87 oder C62 Stück …). `STK` wird mit 400 abgelehnt (bedeutet dort „Zigarette“) |
 | `unit_price_net` | decimal | ja | — | BT-146 | Nettoeinzelpreis |
 | `vat_rate` | decimal(5,2) | ja | — | BT-152 | Steuersatz in % (19.00 / 7.00 / 0.00) |
 | `supply_type` | string | nein | `null` | — | `goods` oder `service`. `goods` ermöglicht mit Lieferangaben die Ableitung von `K` bzw. `G` — siehe [Steuerlogik](tax-logic.md) |
