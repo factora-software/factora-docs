@@ -16,7 +16,6 @@ maßgeblich**.
 | Swagger-UI | `GET /api/docs/` | öffentlich |
 | ReDoc | `GET /api/redoc/` | öffentlich |
 | Scalar-Referenz | `https://console.factora.software/docs` | öffentlich |
-| Vollschema | `GET /api/schema/full/` · `GET /api/docs/full/` | authentifiziert |
 
 ## Vollständige Endpunktliste
 
