@@ -1,6 +1,6 @@
 # SAP-Anbindung
 
-**Vorabversion.** Der SAP-Connector liest Fakturabelege aus SAP (nur lesend), ruft `POST /api/v1/invoices/atomic/` mit Ihrem API-Key auf und legt die E-Rechnung (XML) und, falls Ihr Konto es erzeugt, das PDF als Dateien ab. Er ist gegen die Factora-API und gegen Beispielbelege der SAP-Testumgebung geprüft, **nicht** gegen ein produktives deutsches SAP-System (siehe „Grenzen“). Sie laden den Connector in der Console unter „Integrationen“ herunter.
+**Vorabversion.** Der SAP-Connector liest Fakturabelege aus SAP (nur lesend), ruft `POST /api/v1/invoices/atomic/` mit Ihrem API-Key auf und legt die E-Rechnung (XML) und, falls Ihr Konto es erzeugt, das PDF als Dateien ab. Er ist gegen die Factora-API und gegen Beispielbelege der SAP-Testumgebung geprüft, **nicht** gegen ein produktives deutsches SAP-System (siehe „Grenzen“). Sie laden den Connector in der Console unter „Integrationen“ (Verweis auf GitHub) herunter.
 
 ### Was die Anbindung leistet
 
@@ -23,7 +23,7 @@ Geben Sie dem Connector einen **eigenen Key**. Der Assistent legt ihn im Windows
 ### Einrichtung
 
 1. **Ausleitweg klären.** Der Connector liest per OData. Setzt der Kunde IDoc oder SAP DRC ein, ist das ein anderer Weg und aktuell nicht abgedeckt.
-2. **Herunterladen:** In der Console unter „Integrationen“ das Paket für Ihr Betriebssystem laden, entpacken und die angezeigte Prüfsumme (SHA-256) vergleichen.
+2. **Herunterladen:** In der Console unter „Integrationen“ zur GitHub-Seite für Ihr Betriebssystem wechseln (je ein Repository für Windows und Linux) und unter „Assets“ die Datei laden (Windows: ZIP, Linux: tar.gz), entpacken und die Prüfsumme (SHA-256) mit `SHA256SUMS` vergleichen.
 3. **Starten:** Unter Windows `sap-connector.exe` doppelklicken, unter Linux `./sap-connector`. Das Programm ist nicht signiert: Windows kann beim ersten Start warnen („Weitere Informationen“ → „Trotzdem ausführen“). Der Assistent fragt der Reihe nach den **Live-Key** (verdeckt, wird geprüft), den **Installationspfad**, SAP-Adresse und -Zugang, Firmendaten, Einheiten und Belegarten, den **Startpunkt** (eine Belegnummer; vorher wird nichts gesendet) und den Zeitplan. Das Programm wird in den gewählten Pfad kopiert und von dort gestartet.
 4. **Konfiguration ergänzen:** Der Assistent legt `config/tenant.json` an. Der Steuerberater ergänzt dort `customers` (Anschrift der Rechnungsempfänger je Kundennummer, denn der SAP-Beleg enthält keine Adresse) sowie `tax_codes` und `zero_vat_reasons` für die 0-%-Kennzeichen.
 5. **Lücken finden:** Der Befehl `sap-connector --check-mapping --file <Beleg.json> --config <tenant.json>` liest Beispielbelege (JSON im OData-Format) und listet fehlende Zuordnungen mit `FEHLT`. Wiederholen, bis er ohne Fehler endet.
