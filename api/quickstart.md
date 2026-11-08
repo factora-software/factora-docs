@@ -284,3 +284,5 @@ Befreiungsgrund erklären **Sie** (siehe [Steuerlogik](../reference/tax-logic.md
 
 Vollständige Status- und Fehlercodes:
 [API-Überblick](../reference/api-overview.md#fehler--und-antwortstruktur).
+
+Sie binden ein SAP-System an? Siehe [SAP-Anbindung](sap-anbindung.md) (Vorabversion).
