@@ -1,3 +1,42 @@
+# Factora API — Postman
+
+## Die Sammlung für Integratoren (F-AP156)
+
+`factora-api.postman_collection.json` deckt die **ganze Public API v1** ab und
+wird aus dem OpenAPI-Schema **erzeugt, nicht von Hand gepflegt**:
+
+```bash
+python scripts/build_postman_collection.py          # schreibt Sammlung + Environment
+python scripts/build_postman_collection.py --check  # Exit 1, wenn sie vom Schema abweicht
+```
+
+Quelle ist `sdk/typescript/openapi.json`. Nach jeder Schema-Änderung neu
+erzeugen; `backend/apps/api/tests/test_f_ap156_postman_collection.py` wird rot,
+wenn Sammlung und Schema auseinanderlaufen oder ein Key/Token/Host in die
+Dateien gerät. Auth ist Bearer `{{api_key}}` auf Sammlungsebene.
+
+**Einrichten:** Sammlung und `factora.postman_environment.template.json` in
+Postman importieren, `api_key` mit einem Sandbox-Key (`fa_test_…`) aus der
+Console füllen, `Ping` senden. Weitere Variablen (`invoice_id`, `mandant_id`, …)
+setzt man nach dem Anlegen der jeweiligen Ressource.
+
+**Beachten:**
+- `base_url` ist hier nur der Host (`https://console.factora.software`), der
+  Pfad `/api/v1/…` steht in jedem Request. Die E2E-Vorlage unten setzt
+  `base_url` dagegen **inklusive** `/api/v1`. Beide Environments nie im selben
+  Postman-Workspace gleichzeitig aktiv halten.
+- `Eingehende E-Rechnung prüfen` (`/api/v1/inbound/check/`) steht im Schema, ist
+  serverseitig aber an `INBOUND_ENABLED` gebunden (Standard aus). Ist die
+  Funktion auf dem Zielsystem nicht aktiv, antwortet der Request mit 404.
+- Altbestand: `postman/factora_api_collection.json` im Hauptrepo ist die
+  frühere, veraltete Handsammlung (App-Login-Ablauf, 17 Requests). Sie wird von
+  dieser Sammlung abgelöst und nicht mehr gepflegt; Löschen steht aus.
+
+Die Sammlung unten (E2E Smoke) ist ein Testwerkzeug für das Pre-Push-Gate und
+etwas anderes.
+
+---
+
 # Factora API — Postman / Newman E2E (C2 Smoke)
 
 End-to-End-Smoke der **atomic-Invoice-API + KoSIT-Validierung** aus externer

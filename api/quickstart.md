@@ -15,7 +15,7 @@ System einbauen. Beide führen durch dieselbe Pipeline.
 
 > **Basis-URL aller Endpunkte:** `https://console.factora.software/api/v1/`
 
-Zu Preisen und Mengenstaffel siehe [FAQ](faq.md#was-kostet-die-api).
+Zu Preisen und Mengenstaffel siehe [FAQ](https://factora.software/faq/).
 
 ---
 

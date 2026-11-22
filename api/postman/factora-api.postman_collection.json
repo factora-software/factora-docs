@@ -1,0 +1,1612 @@
+{
+  "info": {
+    "_postman_id": "4a8146c5-a8ab-5ec1-9ae2-09d14f91b0a4",
+    "name": "Factora E-Rechnung API v1",
+    "description": "Generiert aus dem OpenAPI-Schema der Factora Public API v1 (Version 1.0.0). Nicht von Hand ändern: `python scripts/build_postman_collection.py`.\n\nEinrichtung: Environment importieren, `api_key` mit einem Sandbox-Key (`fa_test_…`) aus der Console füllen, dann `Ping` senden.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://console.factora.software"
+    },
+    {
+      "key": "api_key",
+      "value": ""
+    },
+    {
+      "key": "invoice_id",
+      "value": ""
+    },
+    {
+      "key": "mandant_id",
+      "value": ""
+    },
+    {
+      "key": "logo_id",
+      "value": ""
+    },
+    {
+      "key": "webhook_id",
+      "value": ""
+    },
+    {
+      "key": "ref",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "E-Rechnung (Core API)",
+      "item": [
+        {
+          "name": "Schnellstart: Rechnung atomar erstellen (POST /invoices/atomic/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/atomic/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "atomic",
+                ""
+              ]
+            },
+            "description": "Schnellstart: Rechnung atomar erstellen\n\nEmpfohlener Einstieg — kompletter Rechnungsfluss in einem einzigen Request.\n\n**Was:** Rechnung erstellen, validieren, finalisieren und die E-Rechnung (XML) erzeugen — auf Wunsch zusätzlich das Factora-PDF (ZUGFeRD).\n\n**Wann:** ERP-, Warenwirtschafts- oder POS-Integration. Keine weiteren Calls nötig.\n\n**Response:** XML (und ggf. PDF) als Base64 direkt im JSON-Body.\n\n**Factora-PDF oder eigene Ansicht:** In der Console unter Branding schaltet „Factora erstellt die Rechnung visuell“ das Factora-PDF ein. Ist es aus (Standard für neue Konten), ist `pdf_base64` `null` und `invoice` enthält die geprüften Rechnungsfelder — damit erzeugen Sie die Ansicht in Ihrer eigenen Vorlage. Die rechtlich maßgebliche E-Rechnung ist in beiden Fällen das XML (`xml_base64`); weicht eine eigene Ansicht davon ab, gilt das XML. Ist die Einstellung an, entfällt `invoice` und die Antwort ist unverändert.\n\n**Profil:** `invoice_header.profile` ist optional — `xrechnung` (Default, deutscher CIUS) oder `en16931` (europäisches Kernmodell). Fehlt das Feld, gilt `xrechnung`. Das aufgelöste Profil steht immer in `data.profile` und wird auf der Rechnung gespeichert.\n\n**Sandbox:** Mit einem Test-Key (`fa_test_…`) läuft derselbe Pipeline-Durchlauf als reine Validierung — nichts wird gespeichert. Ohne Factora-PDF liefert die Sandbox die geprüften Felder in `invoice`; mit Factora-PDF enthält `pdf_base64` eine **sichtbar entwertete Vorschau** (Wasserzeichen „FACTORA SANDBOX — UNGÜLTIG“ auf jeder Seite — bei englischer Rechnungssprache „— INVALID“ —, eingebettetes XML maschinell ungültig); `xml_base64` ist **immer `null`** — ein maschinenlesbares Dokument gibt es nur mit einem Live-Key. Antwort ist dann **200** statt 201 mit `data.valid = true`, `data.id = null`, `data.status = \"sandbox\"` und `meta.sandbox = true`. Der `Idempotency-Key`-Header ist im Sandbox-Modus optional.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"api_mode\": \"atomic_single_post\",\n  \"invoice_header\": {\n    \"invoice_number\": \"RE-2026-0042\",\n    \"invoice_type\": \"380\",\n    \"buyer_reference\": \"PO-2026-0815\",\n    \"invoice_date\": \"2026-09-09\",\n    \"payment_due_date\": \"2026-10-09\"\n  },\n  \"validation_totals\": {\n    \"net_amount\": \"1200.00\",\n    \"vat_amount\": \"228.00\",\n    \"gross_amount\": \"1428.00\"\n  },\n  \"seller_snapshot\": {\n    \"name\": \"Bildungsakademie Musterstadt gGmbH\",\n    \"street\": \"Musterallee 1\",\n    \"zip\": \"60322\",\n    \"city\": \"Frankfurt am Main\",\n    \"vat_id\": \"DE123456789\",\n    \"iban\": \"DE02120300000000202051\",\n    \"contact\": {\n      \"name\": \"E. Musterfrau\",\n      \"phone\": \"+49 69 1234567\",\n      \"email\": \"rechnung@bildungsakademie.example\"\n    }\n  },\n  \"buyer\": {\n    \"name\": \"Beispiel Bank AG\",\n    \"street\": \"Bahnhofstrasse 5\",\n    \"zip\": \"80331\",\n    \"city\": \"Muenchen\",\n    \"vat_id\": \"DE987654321\",\n    \"contact\": {\n      \"email\": \"einkauf@beispiel-bank.example\"\n    }\n  },\n  \"items\": [\n    {\n      \"description\": \"Beratungsleistung September 2026\",\n      \"quantity\": \"10.000\",\n      \"unit\": \"HUR\",\n      \"unit_price_net\": \"120.00\",\n      \"vat_rate\": \"19.00\",\n      \"tax_category_code\": \"S\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Standardformat zu XRechnung/UBL rendern (POST /invoices/convert/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/convert/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "convert",
+                ""
+              ]
+            },
+            "description": "Standardformat zu XRechnung/UBL rendern\n\n**Was:** Roh-EN16931-JSON (`InvoiceCreateDTO`) annehmen, zur passenden XRechnung-CII- oder Peppol-BIS-UBL-XML rendern und gegen den KoSIT-Validator pruefen. Tenant-frei, keine Persistenz.\n\n**Auth:** API-Key in der [Console](https://console.factora.software) erstellen, dann `Authorization: Bearer fa_live_…`.\n\n**Quickstart:**\n```bash\ncurl -X POST https://console.factora.software/api/v1/invoices/convert/ \\\n  -H 'Authorization: Bearer fa_live_…' -H 'Content-Type: application/json' \\\n  -d @invoice.json\n```\n\n**Profil:** `profile` ist optional — `xrechnung` (Default, deutscher CIUS) oder `en16931` (europäisches Kernmodell). Das aufgelöste Profil steht immer in `data.profile`, auch wenn nichts gesendet wurde. `format` (Serialisierung) und `profile` (Regelwerk) sind getrennte Achsen.\n\n**Response-Envelope** (wie alle v1-Endpunkte): `{ valid, data: { format, profile, xml }, errors[], meta }`. Bei EN16931/KoSIT-Verstoessen ist `valid=false` und jeder Befund steht strukturiert in `errors[]` mit `code`, `severity`, `message` und — wo vorhanden — `rule` (z. B. `BR-DE-15`), `bt` (z. B. `BT-31`) und `location` (XPath). Strukturfehler im Eingang liefern `400` mit `errors[].code = schema`; eine Überweisung (`payment_means_code` 30/58) ohne `seller.iban` liefert `400` mit `code = business`, `bt = BT-84` (BR-61), bevor gerendert wird.\n\n**Summen** (`subtotal`/`tax_amount`/`total`) werden serverseitig aus den Positionen und Kopf-Rabatten/-Zuschlägen berechnet — nicht mitsenden.\n\n**Gesendete Beträge werden geprüft, nicht abgeleitet** (B-AP125): `header_charges[].amount` (BT-92/BT-99) ist Pflicht, auch neben `percentage` und `base_amount`; ein `percentage` braucht `base_amount` (PEPPOL-EN16931-R041), und `amount` darf höchstens 0,02 von `base_amount × percentage / 100` abweichen (R040). Ein gesendetes `lines[].line_total` (BT-131) muss auf 0,02 genau Menge × Preis ± Positionsrabatt/-zuschlag sein (R120) und hat höchstens zwei Nachkommastellen; fehlt es oder ist 0, wird es berechnet. Sonst `400` mit `code = business` und `bt`.\n\n**Abrechnung** (F-AP129): Jede gültige Live-Konvertierung (`valid=true`) ist eine abrechenbare Einheit — wie eine finalisierte Rechnung, im selben Kontingent und in derselben Staffel. Live-Convert steht einem Konto erst nach Bestätigung der AGB 2.0 zur Verfügung (bei der Registrierung oder in der Console); vorher antwortet es mit `403` und `code = agb_confirmation_required`, ohne zu rendern. Kostenfrei sind `400`, `valid=false`, `503` und die Sandbox. Ein optionaler `Idempotency-Key` (UUID) sorgt dafür, dass eine Wiederholung mit unverändertem Body einmal zählt; die Antwort wird dabei neu erzeugt, nichts davon gespeichert. Ein Key, der keine UUID ist, ergibt `400` mit `code = idempotency_key`. Ohne aktives Abo antwortet Convert wie jeder schreibende Live-Aufruf mit `403`.\n\n**Sandbox-Prüflauf** (F-AP134): Mit einem Sandbox-Key läuft derselbe Request durch dieselbe Erzeugung und KoSIT-Prüfung. Die Antwort trägt `valid`, alle Befunde in `errors[]`, `format`, `profile` und in `data.totals` die Summen des Dokuments (`line_total`, `allowance_total`, `charge_total`, `subtotal`, `tax_amount`, `total`, `prepaid_amount`, `amount_due`); `data.xml` ist `null`, `meta.sandbox` ist `true`. Nichts wird abgerechnet. Das XML gibt es nur mit einem Live-Key.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoice_number\": \"RE-2026-0042\",\n  \"invoice_date\": \"2026-03-15\",\n  \"due_date\": \"2026-04-14\",\n  \"currency_code\": \"EUR\",\n  \"profile\": \"xrechnung\",\n  \"buyer_reference\": \"04011000-12345-39\",\n  \"payment_terms\": \"Zahlbar bis 14.04.2026 ohne Abzug\",\n  \"seller\": {\n    \"name\": \"Muster GmbH\",\n    \"street\": \"Musterstr. 1\",\n    \"zip_code\": \"10115\",\n    \"city\": \"Berlin\",\n    \"country\": \"DE\",\n    \"vat_id\": \"DE123456789\",\n    \"email\": \"rechnung@muster.de\",\n    \"phone\": \"+49 30 1234567\",\n    \"iban\": \"DE89370400440532013000\",\n    \"bic\": \"COBADEFFXXX\"\n  },\n  \"customer\": {\n    \"display_name\": \"Kunde AG\",\n    \"street\": \"Kundenweg 2\",\n    \"zip_code\": \"20095\",\n    \"city\": \"Hamburg\",\n    \"country\": \"DE\",\n    \"vat_id\": \"DE987654321\",\n    \"email\": \"einkauf@kunde.de\"\n  },\n  \"lines\": [\n    {\n      \"position\": 1,\n      \"description\": \"Beratungsleistung\",\n      \"quantity\": \"10\",\n      \"unit\": \"HUR\",\n      \"unit_price\": \"120.00\",\n      \"vat_rate\": \"19\",\n      \"tax_category_code\": \"S\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eingehende E-Rechnung prüfen (POST /inbound/check/)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/inbound/check/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inbound",
+                "check",
+                ""
+              ]
+            },
+            "description": "Eingehende E-Rechnung prüfen\n\n**Was:** Eine empfangene E-Rechnung prüfen und lesbar zurückgeben. Angenommen werden XRechnung/CII-XML, Peppol-UBL (Invoice und CreditNote) und ZUGFeRD/Factur-X-PDF. Nichts wird gespeichert, nichts wird abgerechnet.\n\n**Aufruf:** `multipart/form-data` mit dem Feld `file`. Scope `invoices:read`.\n\n```bash\ncurl -X POST https://console.factora.software/api/v1/inbound/check/ \\\n  -H 'Authorization: Bearer fa_live_…' -F file=@rechnung.xml\n```\n\n**Antwort:** `{ valid, data: { format, profile, container, invoice }, errors[], meta }`. `format` ist `cii`, `ubl` oder `ubl-creditnote`; `profile` ist das Profil aus BT-24 (`id`, `guideline_id`, `label`); `container` ist `pdf` oder `null`; `invoice` ist das kanonische Rechnungsobjekt. `valid` ist das Urteil des KoSIT-Validators, dessen Befunde in `errors[]` stehen. Auch eine ungültige, aber lesbare Rechnung kommt vollständig in `invoice` zurück.\n\n**Profile:**\n- `errors[].code = profile_not_einvoice` — MINIMUM und BASIC-WL sind keine E-Rechnung (BMF-Schreiben vom 15.10.2025, III C 2 - S 7287-a/00019/007/243). `valid` ist dann immer `false`.\n- `errors[].code = profile_not_validated` (`severity = warning`) — BASIC und EXTENDED sind **zulässige** E-Rechnungsprofile, von Factora aber **nicht prüfbar**: es gibt kein Prüfszenario. `valid = false` heißt hier **nicht**, dass die Rechnung ungültig ist. Lehnen Sie eine solche Rechnung nicht allein deshalb ab.\n\n**Fehler:** `400` mit `no_file`, `empty_file`, `file_too_large`, `unsupported_format`, `invalid_xml`, `dtd_rejected`, `pdf_malformed`, `pdf_encrypted` oder `pdf_no_embedded_xml`. `503` mit `validator_unavailable` und `Retry-After`, wenn der Validator nicht erreichbar ist — dann gibt es kein Urteil, auch kein „gültig“.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rechnungen auflisten (GET /invoices/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Ab Datum (YYYY-MM-DD)"
+                },
+                {
+                  "key": "date_to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Bis Datum (YYYY-MM-DD)"
+                },
+                {
+                  "key": "invoice_number",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Exakte Rechnungsnummer. Gedacht für den Abgleich nach einem 409 (Duplikat), wenn der Aufrufer nur die Nummer kennt."
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Filter: draft, final, sent, paid, cancelled"
+                }
+              ]
+            },
+            "description": "Rechnungen auflisten\n\nPaginierte Liste aller Rechnungen. Filterbar nach Status und Zeitraum."
+          }
+        },
+        {
+          "name": "Rechnung erstellen (POST /invoices/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ""
+              ]
+            },
+            "description": "Rechnung erstellen\n\n**Was:** Rechnung als Draft anlegen, inkl. Positionen.\n\n**Wann:** Wenn Erstellung und Finalisierung in getrennten Schritten erfolgen sollen.\n\n**Response:** Rechnungsobjekt mit Status `draft`. Danach `/{id}/finalize/` aufrufen.\n\n**Nachlässe und Zuschläge auf Dokumentebene** (`header_charges`, BG-20/21) nimmt dieser Endpunkt nicht an: ein mitgeschicktes, nicht leeres `header_charges` gibt `400` (`code=schema`, `field=header_charges`) statt still verworfen zu werden. Dafür `/invoices/atomic/` oder `/invoices/convert/` verwenden.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 42,\n  \"invoice_type\": \"standard\",\n  \"format\": \"zugferd\",\n  \"profile\": \"xrechnung\",\n  \"invoice_date\": \"2026-03-25\",\n  \"due_date\": \"2026-04-25\",\n  \"leitweg_id\": \"991-12345678-30\",\n  \"buyer_reference\": \"PO-2026-001\",\n  \"items\": [\n    {\n      \"description\": \"Beratungsleistung\",\n      \"quantity\": \"10.00\",\n      \"unit\": \"HUR\",\n      \"unit_price\": \"120.00\",\n      \"vat_rate\": \"19.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rechnung finalisieren (POST /invoices/{id}/finalize/)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/finalize/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "finalize",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Rechnung finalisieren\n\n**Was:** Draft-Rechnung validieren, XRechnung-XML und ZUGFeRD-PDF erzeugen und für Abruf und Export speichern; die Aufbewahrung nach GoBD liegt bei Ihnen.\n\n**Wann:** Nach dem Erstellen, wenn die Rechnung versandfertig sein soll.\n\n**Response:** Rechnungsobjekt mit Status `final`. PDF und XML sind ab jetzt abrufbar.\n\n**meta.assumed:** Fehlen Lieferdatum und Leistungszeitraum, steht das Rechnungsdatum als BT-72 im Dokument; `meta.assumed` weist das als `{field, value, reason}` aus, `meta.warnings` als `DELIVERY_DATE_ASSUMED` (B-VAL12)."
+          }
+        },
+        {
+          "name": "Rechnung als PDF herunterladen (GET /invoices/{id}/pdf/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/pdf/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "pdf",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Rechnung als PDF herunterladen\n\n**Was:** Finalisierte Rechnung als ZUGFeRD-PDF herunterladen (PDF/A-3 mit eingebettetem XML).\n\n**Wann:** Nach Finalisierung, für Versand oder Archivierung.\n\n**Response:** Binary-Stream `application/pdf`.\n\n**Ohne Factora-PDF:** Ist in der Console unter Branding „Factora erstellt die Rechnung visuell“ ausgeschaltet, erzeugt Factora kein PDF — die E-Rechnung ist das XML (`/xml/`). Die Antwort ist dann `404` mit Code `pdf_not_produced`. Maßgeblich ist die Einstellung zum Zeitpunkt der Finalisierung.\n\n**Prüfwert:** Das archivierte PDF wird vor der Auslieferung mit dem bei der Finalisierung gespeicherten SHA-256 verglichen. Stimmt es nicht überein, antwortet `409` mit Code `conflict` und liefert nichts."
+          }
+        },
+        {
+          "name": "Rechnung als XML herunterladen (GET /invoices/{id}/xml/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/xml/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "xml",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Rechnung als XML herunterladen\n\n**Was:** Rechnung als XRechnung-XML herunterladen (EN 16931 / CII).\n\n**Wann:** Für B2G-Übermittlung via Peppol oder Rechnungseingangsportale.\n\n**Response:** Binary-Stream `application/xml`."
+          }
+        },
+        {
+          "name": "Rechnung als CII-XML (XRechnung) herunterladen (GET /invoices/{id}/xml/cii/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/xml/cii/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "xml",
+                "cii",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Rechnung als CII-XML (XRechnung) herunterladen\n\n**Was:** CII / XRechnung-XML (EN 16931).\n\n**Wann:** B2G-Übermittlung. Für eine finalisierte Rechnung ist das exakt das bei der Finalisierung gespeicherte XML (identisch mit `/xml/`).\n\n**Entwurf = entwertete Vorschau:** Ein nicht finalisierter Entwurf liefert eine Vorschau aus dem aktuellen Stand, die **keine gültige E-Rechnung** ist: BT-24 trägt `FACTORA-DRAFT-INVALID#…` (jeder Validator lehnt sie ab), die erste Notiz (BT-22) sagt „ENTWURF — KEINE GÜLTIGE RECHNUNG“. Gültig – und abgerechnet – ist erst die finalisierte Rechnung.\n\n**Entwürfe:** Zahlungsart 30/58 ohne Verkäufer-IBAN → `400` (`code=business`, `bt=BT-84`, BR-61) statt eines Dokuments, das der Validator sicher ablehnt. Korrektur (381/384) ohne Bezug auf die Ursprungsrechnung → `400` (`bt=BT-25`).\n\n**Response:** `application/xml`."
+          }
+        },
+        {
+          "name": "Rechnung als UBL-XML (Peppol BIS 3.0) herunterladen (GET /invoices/{id}/xml/ubl/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/xml/ubl/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "xml",
+                "ubl",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Rechnung als UBL-XML (Peppol BIS 3.0) herunterladen\n\n**Was:** UBL / Peppol BIS Billing 3.0 XML eines **Entwurfs**, erzeugt aus dem aktuellen Stand — als **entwertete Vorschau**, keine gültige E-Rechnung: BT-24 trägt `FACTORA-DRAFT-INVALID#…` (jeder Validator lehnt sie ab), die erste Notiz (BT-22) sagt „ENTWURF — KEINE GÜLTIGE RECHNUNG“.\n\n**Wann:** Die UBL-Darstellung prüfen, bevor finalisiert wird. Gültig – und abgerechnet – ist erst die finalisierte Rechnung (gespeichert als CII unter `/xml/`).\n\n**Finalisierte Rechnungen:** `409` — bei der Finalisierung wird nur CII/XRechnung und PDF gespeichert; ein UBL aus heutigen Stammdaten wäre nicht das gespeicherte Dokument. Das gespeicherte XML liegt unter `/xml/`.\n\n**Entwürfe:** Zahlungsart 30/58 ohne Verkäufer-IBAN → `400` (`code=business`, `bt=BT-84`, BR-61); Korrektur (381/384) ohne Bezug auf die Ursprungsrechnung → `400` (`bt=BT-25`); fehlende Peppol-Endpunkte (BT-34/BT-49) ebenso `400`.\n\n**Response:** `application/xml`."
+          }
+        },
+        {
+          "name": "Rechnung abrufen (GET /invoices/{id}/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Rechnung abrufen\n\nGibt eine einzelne Rechnung mit allen Positionen zurück."
+          }
+        },
+        {
+          "name": "Rechnungssummen live berechnen (POST /invoices/preview/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/preview/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "preview",
+                ""
+              ]
+            },
+            "description": "Rechnungssummen live berechnen\n\n**Was:** Validiert die Positionen und berechnet Netto/USt/Brutto + Aufschlüsselung je Steuersatz mit Decimal-Präzision (EN16931 BR-CO-17).\n\n**Wann:** Frontend-Formulare und ERP-Integrationen, die Live-Summen vor dem Finalisieren anzeigen wollen.\n\n**Nachlässe und Zuschläge auf Dokumentebene** (`header_charges`, BG-20/21) gehen ein wie bei `/invoices/atomic/`: Netto = Positionen − Nachlässe + Zuschläge, je Steuersatz und Kategorie einmal gerundet. Dieselben Felder und Regeln: `amount` Pflicht, nie aus Basis × Prozentsatz berechnet (BR-31/BR-36, R040, R041 → 400 `code=business`). Wer die Summen als `validation_totals` an Atomic weitergibt, sendet `tax_category_code` an den Positionen mit — dann sind es centgenau die Werte, die Atomic bucht.\n\n**Response:** `{subtotal, tax_amount, total, by_rate}` — alle Beträge als String mit 2 Nachkommastellen.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [],\n  \"header_charges\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Umrechnungskurs nachtragen (POST /invoices/{id}/exchange-rate/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/exchange-rate/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "exchange-rate",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Umrechnungskurs nachtragen\n\n**Was:** Den Umrechnungskurs (1 EUR = x Rechnungswaehrung) einer finalisierten Fremdwaehrungsrechnung genau einmal setzen.\n\n**Wann:** Der Kurs fehlte beim Anlegen; der DATEV-Buchungsstapel lehnt die Rechnung bis dahin mit `exchange_rate_missing` ab.\n\n**Regeln:** Set-once — ein gesetzter Kurs wird nie ersetzt (409 `exchange_rate_already_set`). Euro-Rechnungen und Entwuerfe: 400. Factora ermittelt keinen Kurs und rechnet nichts um.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exchange_rate\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rechnung als lesbare Ansicht (HTML) (GET /invoices/{id}/render/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/render/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "render",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Rechnung als lesbare Ansicht (HTML)\n\n**Was:** Menschenlesbare Darstellung einer **finalisierten** Rechnung, erzeugt ausschließlich aus dem archivierten XML — nicht aus den Stammdaten. Dasselbe XML ergibt dieselbe Ansicht.\n\n**Wann:** Zur Sichtprüfung. Die E-Rechnung ist das XML; die Ansicht ist eine Komfortfunktion und ersetzt es nicht.\n\n**Entwurf / fremde Rechnung:** `404`.\n\n**Response:** `text/html`."
+          }
+        },
+        {
+          "name": "Prüfen, ob eine E-Rechnung Pflicht ist (DE) (POST /e-invoice-obligation/check/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/e-invoice-obligation/check/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "e-invoice-obligation",
+                "check",
+                ""
+              ]
+            },
+            "description": "Prüfen, ob eine E-Rechnung Pflicht ist (DE)\n\n**Was:** Beantwortet für einen Vorgang in Deutschland, ob die Rechnung eine E-Rechnung sein muss (§ 14 Abs. 2 UStG mit Ausnahmen und Übergangsfristen). Zustandslos — es wird nichts angelegt oder gespeichert, der Aufruf wird nicht abgerechnet.\n\n**Wann:** Vor der Rechnungserstellung, um den Weg zu wählen (E-Rechnung, Papier/PDF).\n\n**Fakten:** `established_in_de` und `is_business` sind Pflichtschlüssel; `null` heißt „nicht bekannt“ und führt zu `undetermined`.\n\n**Response:** `required` = `yes` | `no` | `undetermined`, `reasons` (Code + Klartext), `consent_needed_if_e_invoice` (braucht eine E-Rechnung die Zustimmung des Empfängers? `null` = offen), `notes` (zusätzliche Hinweise, z. B. ERechV bei öffentlichen Auftraggebern), `basis`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seller\": {\n    \"established_in_de\": false,\n    \"small_business\": false,\n    \"prior_year_turnover_over_800k\": false\n  },\n  \"buyer\": {\n    \"is_business\": false,\n    \"established_in_de\": false,\n    \"public_authority\": false\n  },\n  \"document\": {\n    \"transmission_date\": \"\",\n    \"supply_date\": \"\",\n    \"gross_total\": \"\",\n    \"currency\": \"\",\n    \"passenger_ticket\": false,\n    \"advance_payment\": false\n  },\n  \"lines\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Stammdaten einer Partei vorab prüfen (POST /parties/check/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/parties/check/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "parties",
+                "check",
+                ""
+              ]
+            },
+            "description": "Stammdaten einer Partei vorab prüfen\n\n**Was:** Prüft USt-IdNr. (Format und VIES), Leitweg-ID (Aufbau und Prüfziffer) und elektronische Adresse (passt der Wert zum Schema `0204`, `9930`, `EM`, `0088`?), ohne eine Rechnung anzulegen. Zustandslos — es wird nichts gespeichert, der Aufruf wird nicht abgerechnet.\n\n**Wann:** Beim Anlegen oder Ändern eines Kunden im ERP, bevor die erste Rechnung an ihn geht.\n\n**VIES:** `vies_status` ist `VALID`, `INVALID` oder `UNVERIFIED`. `UNVERIFIED` heißt: VIES hat nicht entschieden (nicht erreichbar, Nummer außerhalb der EU, Format falsch) — nie „ungültig“.\n\n**Keine Steuerkategorie:** Eine registrierte USt-IdNr. sagt nichts über die steuerliche Behandlung einer Rechnung aus.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vat_id\": \"\",\n  \"country\": \"\",\n  \"leitweg_id\": \"\",\n  \"electronic_address\": {\n    \"scheme\": \"\",\n    \"value\": \"\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Versand",
+      "item": [
+        {
+          "name": "Rechnung per E-Mail versenden (POST /invoices/{id}/send/)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/send/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "send",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Rechnung per E-Mail versenden\n\n**Was:** Finalisierte Rechnung mit PDF- und XML-Anhang per E-Mail an den Kunden senden.\n\n**Wann:** Nach Finalisierung, für automatisierten Versand.\n\n**Response:** `{\"message\": \"Rechnung versendet.\"}`"
+          }
+        },
+        {
+          "name": "Rechnung zum Versand einreihen (POST /invoices/{id}/dispatch/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/dispatch/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "dispatch",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Rechnung zum Versand einreihen\n\nReiht eine **finalisierte** Rechnung fuer den Versand ein. Der Kanal steht im Rumpf unter `channel`; ohne Angabe `email`. Die Antwort ist die Einreihung, nicht die Zustellung — den Verlauf liefert `GET /invoices/{id}/dispatch-log/`. Rechnungen im Status `draft` werden mit `400` abgelehnt. **Peppol ist derzeit nicht freigeschaltet.** Der Kanal existiert im Datenmodell, der produktive Versand ist serverseitig abgeschaltet; nutzbar ist heute `email`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Versandverlauf einer Rechnung (GET /invoices/{id}/dispatch-log/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/invoices/:id/dispatch-log/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                ":id",
+                "dispatch-log",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{invoice_id}}"
+                }
+              ]
+            },
+            "description": "Versandverlauf einer Rechnung\n\nAlle Einreihungen zu dieser Rechnung mit ihren Zustellversuchen: Kanal, Status, Zeitpunkt und Fehlertext des jeweils letzten Versuchs."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mandanten",
+      "item": [
+        {
+          "name": "Mandanten auflisten (GET /mandanten/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ""
+              ]
+            },
+            "description": "Mandanten auflisten\n\nPaginierte Liste aller Mandanten des Integrators."
+          }
+        },
+        {
+          "name": "Mandant anlegen (POST /mandanten/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ""
+              ]
+            },
+            "description": "Mandant anlegen\n\nErstellt einen Mandanten mit Seller-Stammdaten. Atomic-Requests können dann `mandant_id` statt `seller_snapshot` senden.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"external_ref\": \"\",\n  \"seller_data\": {},\n  \"is_active\": false,\n  \"primary_color\": \"\",\n  \"font_choice\": \"helvetica\",\n  \"logo_position\": \"left\",\n  \"footer_text\": \"\",\n  \"letterhead_has_header\": false,\n  \"letterhead_has_footer\": false,\n  \"letterhead_content_top_mm\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mandanten gesammelt anlegen (POST /mandanten/bulk/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/bulk/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                "bulk",
+                ""
+              ]
+            },
+            "description": "Mandanten gesammelt anlegen\n\nBulk-Import: bis zu 200 Mandanten in einem Request (`{\"mandanten\": [...]}`) — z.B. der initiale Abgleich des ERP-Kundenstamms. All-or-nothing: ein Fehler rollt alles zurück.",
+            "body": {
+              "mode": "raw",
+              "raw": "[]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mandant abrufen (GET /mandanten/{id}/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                }
+              ]
+            },
+            "description": "Mandant abrufen\n\nRetrieve (GET), update (PATCH) or delete (DELETE) one mandant."
+          }
+        },
+        {
+          "name": "Mandant aktualisieren (PATCH /mandanten/{id}/)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                }
+              ]
+            },
+            "description": "Mandant aktualisieren\n\nRetrieve (GET), update (PATCH) or delete (DELETE) one mandant.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"external_ref\": \"\",\n  \"seller_data\": {},\n  \"is_active\": false,\n  \"primary_color\": \"\",\n  \"font_choice\": \"helvetica\",\n  \"logo_position\": \"left\",\n  \"footer_text\": \"\",\n  \"letterhead_has_header\": false,\n  \"letterhead_has_footer\": false,\n  \"letterhead_content_top_mm\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mandant löschen (DELETE /mandanten/{id}/)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                }
+              ]
+            },
+            "description": "Mandant löschen\n\nHard-Delete nur ohne Rechnungen/Kunden (GoBD) — sonst 409. Alternative: PATCH mit `is_active=false`."
+          }
+        },
+        {
+          "name": "Mandanten-Logo hochladen (POST /mandanten/{id}/logo/)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/logo/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                "logo",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                }
+              ]
+            },
+            "description": "Mandanten-Logo hochladen\n\nSetzt das Kopf-Logo des Mandanten (`multipart/form-data`, Feld `logo`). Ein vorhandenes Logo wird ersetzt. Nur lesbare Bilddateien bis 5 MB. Erscheint auf Rechnungen, die mit `mandant_id` erzeugt werden.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mandanten-Logo entfernen (DELETE /mandanten/{id}/logo/)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/logo/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                "logo",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                }
+              ]
+            },
+            "description": "Mandanten-Logo entfernen\n\nUpload (POST) or remove (DELETE) the mandant's header logo."
+          }
+        },
+        {
+          "name": "Mandanten-Briefpapier hochladen (POST /mandanten/{id}/letterhead/)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/letterhead/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                "letterhead",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                }
+              ]
+            },
+            "description": "Mandanten-Briefpapier hochladen\n\nSetzt das Briefpapier des Mandanten (`multipart/form-data`, Feld `letterhead`, PDF bis 5 MB). Es wird hinter jede Rechnungsseite gelegt; Kopf-/Fußbereich steuern `letterhead_has_header`, `letterhead_has_footer` und `letterhead_content_top_mm` am Mandanten.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "letterhead",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mandanten-Briefpapier entfernen (DELETE /mandanten/{id}/letterhead/)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/letterhead/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                "letterhead",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                }
+              ]
+            },
+            "description": "Mandanten-Briefpapier entfernen\n\nUpload (POST) or remove (DELETE) the mandant's letterhead PDF."
+          }
+        },
+        {
+          "name": "Fußzeilen-Logo hinzufügen (POST /mandanten/{id}/footer-logos/)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/footer-logos/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                "footer-logos",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                }
+              ]
+            },
+            "description": "Fußzeilen-Logo hinzufügen\n\nFügt ein Logo für die Fußzeile hinzu (`multipart/form-data`: `image`, optional `position` = left/center/right). Höchstens 5 je Mandant.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "position",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fußzeilen-Logo verschieben (PATCH /mandanten/{id}/footer-logos/{logo_id}/)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/footer-logos/:logo_id/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                "footer-logos",
+                ":logo_id",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                },
+                {
+                  "key": "logo_id",
+                  "value": "{{logo_id}}"
+                }
+              ]
+            },
+            "description": "Fußzeilen-Logo verschieben\n\nReposition/reorder (PATCH) or remove (DELETE) one footer logo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position\": \"left\",\n  \"sort_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Fußzeilen-Logo entfernen (DELETE /mandanten/{id}/footer-logos/{logo_id}/)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/mandanten/:id/footer-logos/:logo_id/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mandanten",
+                ":id",
+                "footer-logos",
+                ":logo_id",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{mandant_id}}"
+                },
+                {
+                  "key": "logo_id",
+                  "value": "{{logo_id}}"
+                }
+              ]
+            },
+            "description": "Fußzeilen-Logo entfernen\n\nReposition/reorder (PATCH) or remove (DELETE) one footer logo."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kunden",
+      "item": [
+        {
+          "name": "Kunden auflisten (GET /customers/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/customers/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                ""
+              ]
+            },
+            "description": "Kunden auflisten\n\nPaginierte Liste aller aktiven Kunden."
+          }
+        },
+        {
+          "name": "Kunde anlegen (POST /customers/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/customers/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                ""
+              ]
+            },
+            "description": "Kunde anlegen\n\nErstellt einen neuen Kunden. Kundennummer wird automatisch vergeben.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_type\": \"B2B\",\n  \"company_name\": \"Beispiel GmbH\",\n  \"street\": \"Musterstr. 1\",\n  \"zip_code\": \"10115\",\n  \"city\": \"Berlin\",\n  \"country\": \"DE\",\n  \"email\": \"info@beispiel.de\",\n  \"vat_id\": \"DE123456789\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "Webhook-Endpunkte auflisten (GET /webhooks/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ""
+              ]
+            },
+            "description": "Webhook-Endpunkte auflisten\n\nPaginierte Liste der Endpunkte des authentifizierten Mandanten."
+          }
+        },
+        {
+          "name": "Webhook-Endpunkt anlegen (POST /webhooks/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ""
+              ]
+            },
+            "description": "Webhook-Endpunkt anlegen\n\nRegistriert eine HTTPS-Adresse für die abonnierten Ereignisse. Das Secret wählen Sie selbst; Factora speichert es verschlüsselt und signiert jede Zustellung damit (Header `X-Factora-Signature`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"\",\n  \"secret\": \"\",\n  \"subscribed_events\": [],\n  \"description\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Webhook-Endpunkt abrufen (GET /webhooks/{id}/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/:id/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{webhook_id}}"
+                }
+              ]
+            },
+            "description": "Webhook-Endpunkt abrufen\n\nRetrieve, update, or deactivate a webhook endpoint."
+          }
+        },
+        {
+          "name": "Webhook-Endpunkt ändern (PATCH /webhooks/{id}/)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/:id/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{webhook_id}}"
+                }
+              ]
+            },
+            "description": "Webhook-Endpunkt ändern\n\nAdresse, abonnierte Ereignisse oder Secret aktualisieren.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"\",\n  \"subscribed_events\": [],\n  \"is_active\": false,\n  \"description\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Webhook-Endpunkt deaktivieren (DELETE /webhooks/{id}/)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/:id/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{webhook_id}}"
+                }
+              ]
+            },
+            "description": "Webhook-Endpunkt deaktivieren\n\nDeaktiviert den Endpunkt; er wird nicht gelöscht, die Zustellhistorie bleibt abrufbar. Antwort ohne Rumpf."
+          }
+        },
+        {
+          "name": "Test-Webhook senden (POST /webhooks/{id}/test/)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/:id/test/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id",
+                "test",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{webhook_id}}"
+                }
+              ]
+            },
+            "description": "Test-Webhook senden\n\nSendet **synchron** einen signierten Test-POST an die hinterlegte Adresse und gibt zurück, was Ihr Server geantwortet hat. Ist die Adresse nicht erreichbar, antwortet Factora mit `502` und der Fehlerbeschreibung. Die Antwortzeit steht in `meta.duration_ms`."
+          }
+        },
+        {
+          "name": "Zustellversuche auflisten (GET /webhooks/{id}/deliveries/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/:id/deliveries/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                ":id",
+                "deliveries",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{webhook_id}}"
+                }
+              ]
+            },
+            "description": "Zustellversuche auflisten\n\nPaginierte Historie der Zustellungen an diesen Endpunkt: Ereignistyp, Anzahl der Versuche, HTTP-Status Ihres Servers, Erfolg und Zeitpunkt der nächsten Wiederholung."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export",
+      "item": [
+        {
+          "name": "DATEV-Export herunterladen (GET /exports/datev/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/exports/datev/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "exports",
+                "datev",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Start (YYYY-MM-DD)"
+                },
+                {
+                  "key": "date_to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Ende (YYYY-MM-DD)"
+                }
+              ]
+            },
+            "description": "DATEV-Export herunterladen\n\n**Was:** DATEV-Buchungsstapel als CSV generieren (CP1252, 118 Spalten, DATEV-Format V7).\n\n**Wann:** Monats- oder Quartalsexport an Steuerberater oder DATEV-Schnittstelle.\n\n**Response:** Download `text/csv`."
+          }
+        },
+        {
+          "name": "Rechnungen als ZIP für Ihr Archiv herunterladen (GET /exports/invoices/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/exports/invoices/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "exports",
+                "invoices",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Start (YYYY-MM-DD)"
+                },
+                {
+                  "key": "date_to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Ende (YYYY-MM-DD)"
+                }
+              ]
+            },
+            "description": "Rechnungen als ZIP für Ihr Archiv herunterladen\n\n**Was:** Alle Rechnungen eines Zeitraums als ZIP — je Rechnung die XML und, wenn Factora eines erzeugt hat, das PDF, dazu `index.csv`, `index.json`, `manifest.json` und `README.txt`. Eine Rechnung, die ohne „Factora erstellt die Rechnung visuell“ finalisiert wurde, hat kein PDF — das ist keine Lücke im `manifest.json`.\n\n**Wann:** Archivübernahme, Betriebsprüfung, Wechsel des Rechnungssystems. Für den laufenden Abruf einzelner Rechnungen sind `/invoices/{id}/pdf/` und `/invoices/{id}/xml/` der richtige Weg.\n\n**Umfang:** Entwürfe sind nicht enthalten — dieselbe Auswahl wie beim DATEV-Export. Das ZIP trägt ausschließlich die bei der Finalisierung gespeicherten Dateien; nichts wird beim Export neu erzeugt.\n\n**Vollständigkeit:** Kann eine Datei nicht aufgenommen werden (kein gespeichertes Dokument, Speicher nicht lesbar), bleibt ihr Pfad in `index.csv`/`index.json` leer, und `manifest.json` nennt Rechnung, Datei und Grund (`missing[]`, `missing_count`, `complete`). Der Index behauptet keinen Pfad, den das ZIP nicht enthält. Die Anzahl fehlender Dateien steht zusätzlich im Antwort-Header `X-Factora-Export-Gaps` (`0` = vollständig). Der Status bleibt `200` — das ZIP ist gültig, nur nicht stumm.\n\n**Grenze:** höchstens 1000 Rechnungen je Abruf. Enthält der Zeitraum mehr, antwortet der Endpunkt mit `400` (`export_too_large`) und nennt die tatsächliche Anzahl.\n\n**Leerer Zeitraum:** `200` mit einem ZIP, das nur `index.csv`, `index.json`, `manifest.json` und `README.txt` enthält. Bewusst kein `404` — den Endpunkt gibt es, in diesem Zeitraum liegt nur nichts.\n\n**Response:** Download `application/zip`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "API-Key prüfen (Ping) (GET /ping/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ping/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ping",
+                ""
+              ]
+            },
+            "description": "API-Key prüfen (Ping)\n\nNebenwirkungsfreier Verbindungs- und Key-Test.\n\n**Was:** Bestätigt, dass der ``Authorization: Bearer fa_…``-Key gültig ist. Liest und schreibt keine Tenant-Daten.\n\n**Wann:** Verbindungstest im ERP-Einstellungsdialog, Monitoring, Setup-Verifikation.\n\n**Response:** ``environment`` unterscheidet Sandbox- (``fa_test_…``) von Produktiv-Keys."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vorgänge",
+      "item": [
+        {
+          "name": "Vorgang lesen (GET /transactions/{ref}/)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions/:ref/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transactions",
+                ":ref",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "ref",
+                  "value": "{{ref}}"
+                }
+              ]
+            },
+            "description": "Vorgang lesen\n\nFakten, Status (`open` / `ready` / `invoiced`) und die Liste der fehlenden Fakten (`missing`). `ready` heißt: alle Leistungen sind abgenommen."
+          }
+        },
+        {
+          "name": "Vorgangs-Fakt erfassen (POST /transactions/{ref}/events/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions/:ref/events/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transactions",
+                ":ref",
+                "events",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "ref",
+                  "value": "{{ref}}"
+                }
+              ]
+            },
+            "description": "Vorgangs-Fakt erfassen\n\nHängt einen Fakt an den Vorgang `{id}` (er entsteht mit dem ersten Fakt). `type`: `service.completed` (Leistung wie eine atomic-Position plus `service_id`), `service.accepted` (`service_id`, `accepted_by`, `accepted_at`, optional `evidence_ref`), `charge.agreed` (Dokumentrabatt/-zuschlag wie `header_charges` plus `charge_id`). Fakten sind unveränderlich. `Idempotency-Key` ist Pflicht.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"service.completed\",\n  \"data\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rechnung aus dem Vorgang erzeugen (POST /transactions/{ref}/invoice/)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions/:ref/invoice/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transactions",
+                ":ref",
+                "invoice",
+                ""
+              ],
+              "variable": [
+                {
+                  "key": "ref",
+                  "value": "{{ref}}"
+                }
+              ]
+            },
+            "description": "Rechnung aus dem Vorgang erzeugen\n\nErzeugt aus den Fakten über denselben Pfad wie `POST /invoices/atomic/` (gleiche Regeln, Summen, KoSIT, Abrechnung) die Rechnung und gibt sie zurück. Der Body ist der atomic-Body ohne `items` und `header_charges` — diese kommen aus den Fakten. Die Rechnung wird nicht im Vorgang gespeichert; Aufbewahrung liegt beim Kunden. Nur bei Status `ready`, sonst 409. `Idempotency-Key` ist Pflicht.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
