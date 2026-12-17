@@ -311,6 +311,7 @@ Folgende Steuer-Prüfungen verhindern die Finalisierung (HTTP 400):
 | `O_COUNTRY_NOT_THIRD` | O | Käufer innerhalb der EU |
 | `E_KU_BT120_MISSING` | E | Kleinunternehmer ohne Befreiungstext |
 | `E_KU_BT121_SET` | E | Kleinunternehmer mit gesetztem VATEX-Code |
+| `KU_CATEGORY_NOT_ALLOWED` | alle außer E/O | Kleinunternehmer (§19 UStG) mit einer Kategorie, die Steuer ausweist oder meldet — auch bei ausdrücklich übergebener Kategorie und bei Zu-/Abschlägen |
 
 Nicht-blockierende Warnungen (HTTP 200/201, in `meta.warnings`):
 
@@ -333,6 +334,12 @@ registriert**. Nur das blockiert. Ist VIES nicht erreichbar — Wartung,
 Netzfehler, ein einzelner Mitgliedstaat offline — entsteht die Rechnung
 trotzdem und Sie bekommen `K_VAT_ID_UNCHECKED`. Ein Ausfall in Brüssel legt
 Ihre Fakturierung nicht still.
+
+Das ist eine bewusste Entscheidung mit einem Restrisiko, das bei Ihnen liegt:
+Die Steuerfreiheit einer innergemeinschaftlichen Lieferung setzt seit 2020
+eine gültige USt-IdNr. des Abnehmers voraus (§ 6a Abs. 1 Satz 1 Nr. 4 UStG).
+Kommt `K_VAT_ID_UNCHECKED`, prüfen Sie die Nummer nach, sobald VIES wieder
+antwortet (oder beim BZSt), bevor Sie sich auf die Steuerfreiheit verlassen.
 
 Das Ergebnis wird am Kunden gespeichert und für 24 Stunden wiederverwendet.
 Es hängt an der geprüften Nummer: sobald Sie eine andere USt-IdNr. schicken,

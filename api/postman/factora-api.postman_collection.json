@@ -186,6 +186,12 @@
                   "description": "Exakte Rechnungsnummer. Gedacht für den Abgleich nach einem 409 (Duplikat), wenn der Aufrufer nur die Nummer kennt."
                 },
                 {
+                  "key": "mandant",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Filter: ID eines Mandanten"
+                },
+                {
                   "key": "status",
                   "value": "",
                   "disabled": true,
